@@ -26,7 +26,22 @@ const S = {
 const savePrefs = () => localStorage.setItem('prefs', JSON.stringify(S.prefs));
 const saveSettings = () => localStorage.setItem('settings', JSON.stringify(S.settings));
 const saveUploaded = () => localStorage.setItem('uploaded', JSON.stringify(S.uploaded));
-const pref = it => S.prefs[it.id] || (S.prefs[it.id] = {});
+// config.json = ajustes compartidos (base). Los cambios locales van por encima (prototipo).
+let BASE = {};
+const pref = it => S.prefs[it.id] || (S.prefs[it.id] = Object.create(BASE[it.id] || Object.prototype));
+async function loadBase() {
+  try { BASE = await (await fetch('config.json', { cache: 'no-store' })).json(); } catch { BASE = {}; }
+  for (const id in S.prefs) Object.setPrototypeOf(S.prefs[id], BASE[id] || Object.prototype);
+}
+function exportConfig() {
+  const out = {};
+  for (const it of S.items) { if (it.kind !== 'url') continue;
+    const p = pref(it), o = {};
+    for (const k of ['name', 'color', 'key', 'vol', 'loop', 'fav', 'ts', 'te']) if (p[k] != null && p[k] !== false) o[k] = p[k];
+    if (o.vol === 1) delete o.vol; if (Object.keys(o).length) out[it.id] = o; }
+  const a = document.createElement('a'); a.download = 'config.json';
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' })); a.click();
+}
 
 // ---------- IndexedDB (audios subidos) ----------
 const db = new Promise((res, rej) => { const r = indexedDB.open('botonera', 1);
@@ -244,12 +259,12 @@ $('#d-del').onclick = async () => { const it = S.editing; if (!confirm('¿Elimin
   stop(it.id); S.uploaded = S.uploaded.filter(u => u.id !== it.id); saveUploaded(); delete S.prefs[it.id]; savePrefs();
   buffers.delete(it.id); peaks.delete(it.id); idb('readwrite', s => s.delete(it.id)); S.items = S.items.filter(i => i.id !== it.id); dlg.close(); render(); };
 $('#dform').onsubmit = () => { const it = S.editing, pr = pref(it);
-  const nm = $('#d-name').value.trim(); pr.name = nm && nm !== it.name ? nm : undefined;
-  pr.color = $('#d-color').value === defColor(it) ? undefined : $('#d-color').value;
-  const k = $('#d-key').value.trim().toLowerCase(); pr.key = KEYS.includes(k) ? k : undefined;
+  const nm = $('#d-name').value.trim(); pr.name = nm && nm !== it.name ? nm : null;
+  pr.color = $('#d-color').value === defColor(it) ? null : $('#d-color').value;
+  const k = $('#d-key').value.trim().toLowerCase(); pr.key = KEYS.includes(k) ? k : null;
   pr.vol = +$('#d-vol').value; pr.loop = $('#d-loop').checked; pr.fav = $('#d-fav').checked;
   if (T.buf && S.editing === it) { const full = T.a < .01 && T.b > T.buf.duration - .01;
-    pr.ts = full ? undefined : +T.a.toFixed(3); pr.te = full ? undefined : +T.b.toFixed(3);
+    pr.ts = full ? null : +T.a.toFixed(3); pr.te = full ? null : +T.b.toFixed(3);
     const [a, b] = trimOf(it, T.buf); peaks.set(it.id, computePeaks(T.buf, 70, a, b)); }
   stop(it.id);
   savePrefs(); setTimeout(render, 0); };
@@ -308,4 +323,5 @@ addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; $('#drop').
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); dragN = 0; $('#drop').classList.remove('show'); addFiles([...e.dataTransfer.files]); });
 
-(async () => { await loadItems(); render(); requestAnimationFrame(frame); })();
+$('#export').onclick = exportConfig;
+(async () => { await loadBase(); await loadItems(); render(); requestAnimationFrame(frame); })();
