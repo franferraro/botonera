@@ -1,1 +1,20 @@
-{}
+{
+  "u:Dale dale boca.mp3": {
+    "ts": 1,
+    "te": 11
+  },
+  "u:No hay plata.mp3": {
+    "ts": 6.7,
+    "te": 9.55
+  },
+  "u:Ole Trumpet.mp3": {
+    "ts": 0.8,
+    "te": 5
+  },
+  "u:Quintero saturado.mp3": {
+    "color": "#d8313a",
+    "vol": 0.93,
+    "ts": 8,
+    "te": 18
+  }
+}
