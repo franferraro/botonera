@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Botonera</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236c5ce7'/><path d='M38 28l36 22-36 22z' fill='white'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <header class="top">
+    <div class="brand"><span class="logo">▶</span><h1>Botonera</h1></div>
+    <canvas id="viz" width="600" height="56"></canvas>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar…  ( / )" autocomplete="off">
+      <select id="sort" title="Orden">
+        <option value="orden">Orden original</option>
+        <option value="az">A → Z</option>
+        <option value="uso">Más usados</option>
+      </select>
+      <label class="vol" title="Volumen general">🔊 <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      <button id="overlap" class="toggle on" title="Permitir sonidos al mismo tiempo">Superponer</button>
+      <button id="stop" class="danger" title="Espacio">■ Parar</button>
+      <button id="add">＋ Agregar</button>
+      <button id="edit" class="toggle" title="Mostrar botones de edición">✎ Editar</button>
+      <input id="file" type="file" accept="audio/*" multiple hidden>
+    </div>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="grid"></main>
+  <div id="empty" hidden>
+    <h2>No hay audios acá todavía</h2>
+    <p>Copiá archivos a la carpeta <code>sounds/</code> (podés usar subcarpetas, cada una es una pestaña) o arrastralos a esta ventana.</p>
+  </div>
+  <footer class="hint">
+    <span><kbd>Espacio</kbd> parar todo</span><span><kbd>/</kbd> buscar</span>
+    <span>Click derecho o ⚙ para editar un botón</span><span>Arrastrá audios para agregarlos</span>
+  </footer>
+
+  <dialog id="dlg">
+    <form method="dialog" id="dform">
+      <h3>Editar botón</h3>
+      <label>Nombre <input id="d-name" type="text" maxlength="40"></label>
+      <div class="row">
+        <label>Color <input id="d-color" type="color"></label>
+        <label>Tecla <input id="d-key" type="text" maxlength="1" placeholder="auto"></label>
+      </div>
+      <div class="trim">
+        <div class="trim-h">✂ Recortar <span id="t-len"></span></div>
+        <canvas id="t-cv" width="520" height="80"></canvas>
+        <div class="row">
+          <label>Inicio (s) <input id="t-a" type="number" min="0" step="0.05"></label>
+          <label>Fin (s) <input id="t-b" type="number" min="0" step="0.05"></label>
+        </div>
+        <div class="trim-b"><button type="button" id="t-play">▶ Probar</button><button type="button" id="t-stop">■</button><button type="button" id="t-reset">Sin recorte</button></div>
+      </div>
+      <label>Volumen del botón <input id="d-vol" type="range" min="0" max="1.5" step="0.01"></label>
+      <label class="chk"><input id="d-loop" type="checkbox"> Repetir en loop (click para iniciar/parar)</label>
+      <label class="chk"><input id="d-fav" type="checkbox"> ★ Favorito</label>
+      <div class="actions">
+        <button type="button" id="d-del" class="danger">Eliminar</button>
+        <button type="button" id="d-reset">Restablecer</button>
+        <span class="sp"></span>
+        <button type="button" id="d-cancel">Cancelar</button>
+        <button type="submit" id="d-ok" class="primary" value="ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="drop"><div>Soltá los audios acá</div></div>
+  <script src="app.js"></script>
+</body>
+</html>
